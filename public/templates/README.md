@@ -1,7 +1,7 @@
 # Cara menambahkan template sendiri
 
 1. Buat template **PNG** dengan bagian foto **transparan** (lubang). Dekorasi/frame/teks ada di bagian yang tidak transparan.
-   - Jumlah lubang = jumlah foto: **2**, **3**, **4**, atau **6**.
+   - Jumlah lubang = jumlah foto: **1**, **2**, **3**, **4**, atau **6**.
    - Lubang boleh berbentuk persegi/rounded. Urutan foto otomatis: atas → bawah, kiri → kanan.
 2. Taruh file PNG di folder ini (`public/templates/`).
 3. Daftarkan di `manifest.json`:
@@ -24,31 +24,16 @@
 
 ## Cara cepat (disarankan): pakai skrip
 
-Susun frame dalam folder bernama sesuai jumlah slot, lalu jalankan skrip:
+Frame biasa (semua ukuran boleh dicampur dalam satu folder, jumlah foto dibaca otomatis dari lubang):
 
 ```
-frame/Frame 2/11.png      (2 foto)
-frame/Frame 3/12.png ...  (3 foto)
-frame/Frame 4/8.png ...   (4 foto)
-frame/Frame 6/6.png ...   (6 foto)
+python3 scripts/build-biasa.py "<folder biasa>" public/templates
 ```
 
-```
-python3 scripts/build-frames.py frame public/templates
-```
-
-Skrip mendeteksi lubang transparan, memperkecil gambar, dan menulis `manifest.json` otomatis.
-Atur nama tampil dan urutan di `NAMES` / `ORDER` pada `scripts/build-frames.py`.
-
-## Frame K-Pop (folder `kpop/`)
-
-Frame K-Pop beda dengan frame biasa: sosok idol adalah bagian **tidak transparan** di dalam jendela foto.
-Foto user ditaruh di belakang frame, dan potongan idol ditampilkan di kamera sebagai panduan pose.
-Frame dikelompokkan otomatis (3 atau 4 foto) dan dibaca dari `public/templates/kpop/manifest.json`.
+Frame K-Pop (satu sub-folder per grup, foto sampul grup opsional: `<grup>.jpeg`):
 
 ```
-python3 scripts/build-kpop.py "<folder frame kpop>" public/templates/kpop
+python3 scripts/build-kpop.py "<folder kpop>" public/templates/kpop "<folder sampul>"
 ```
 
-Untuk memberi nama idol/grup pada tiap frame, isi `NAMES` di `scripts/build-kpop.py`, contoh:
-`NAMES = {"1": "Nama Idol A", "2": "Nama Idol B"}` (kunci = nomor file), lalu jalankan skrip lagi.
+Nama tampil grup dan urutannya diatur lewat `LABELS` dan `ORDER` di `scripts/build-kpop.py`.

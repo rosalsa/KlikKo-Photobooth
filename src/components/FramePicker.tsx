@@ -10,6 +10,7 @@ export function FramePicker({
   title,
   numbers = true,
   showCount = false,
+  backLabel = 'Kembali',
 }: {
   templates: Template[]
   currentId: string | null
@@ -18,12 +19,13 @@ export function FramePicker({
   title: string
   numbers?: boolean
   showCount?: boolean
+  backLabel?: string
 }) {
   return (
     <div className="kpop-picker">
       <div className="kpop-head">
         <button className="mini-btn" onClick={onBack}>
-          <Icon name="back" size={15} /> Pilih ukuran lain
+          <Icon name="back" size={15} /> {backLabel}
         </button>
         <h3>{title}</h3>
       </div>
@@ -35,7 +37,9 @@ export function FramePicker({
             onClick={() => onPick(t)}
             aria-label={`Pilih ${t.name}, ${t.slots} foto`}
           >
-            <StripCanvas template={t} photos={Array(t.slots).fill(null)} maxWidth={300} numbers={numbers} />
+            <div className="frame-thumb">
+              <StripCanvas template={t} photos={Array(t.slots).fill(null)} maxWidth={300} numbers={numbers} />
+            </div>
             <span className="kpop-name">{t.name}</span>
             {showCount && <span className="kpop-meta">{t.slots} foto</span>}
           </button>

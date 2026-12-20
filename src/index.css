@@ -436,3 +436,27 @@ footer p { justify-self: end; text-align: right; font-size: 10px; font-weight: 7
 .tc-row .mini-btn.on { background: var(--yellow); }
 .tc-preview { border: 1.5px dashed var(--ink); border-radius: 12px; min-height: 64px; display: grid; place-items: center; padding: 10px; background: var(--cream); overflow: hidden; }
 .text-presets-title { padding: 0 12px; margin: 0; }
+
+/* langkah 1: semua frame + filter, dan pilih grup K-Pop */
+.frame-step { max-width: 1220px; margin: 0 auto; }
+.frame-step .kpop-banner { margin-top: 0; }
+.frame-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin: 34px 0 22px; }
+.frame-head h3 { font: clamp(26px, 3vw, 40px) 'Archivo Black'; letter-spacing: -.04em; margin: 0; line-height: 1; }
+.frame-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+.frame-filter button { border: 1.5px solid var(--ink); border-radius: 99px; background: var(--white); padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.frame-filter button.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+.group-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border: var(--line); border-radius: 18px; background: var(--white); cursor: pointer; text-align: left; box-shadow: 5px 5px 0 var(--ink); transition: transform .18s, box-shadow .18s; }
+.group-card:hover { transform: translate(2px, 2px) rotate(-.8deg); box-shadow: 3px 3px 0 var(--ink); }
+.group-cover { aspect-ratio: 1; border: var(--line); border-radius: 12px; overflow: hidden; background: var(--cream); display: grid; place-items: center; }
+.group-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+.group-cover canvas { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+.group-name { font: 22px 'Archivo Black'; letter-spacing: -.02em; }
+@media (max-width: 720px) { .group-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } .group-name { font-size: 17px; } }
+
+/* kartu frame: kotak thumbnail seragam supaya frame persegi & strip sama-sama rapi */
+.category-step { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+.kpop-banner.biasa { background: var(--yellow); }
+.frame-thumb { aspect-ratio: 2 / 3; display: grid; place-items: center; border: var(--line); border-radius: 8px; background: var(--cream); padding: 8px; overflow: hidden; }
+.kpop-card .frame-thumb canvas { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; background: transparent; }
+.kpop-head .frame-filter { margin-left: auto; }

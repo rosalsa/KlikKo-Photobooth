@@ -3,8 +3,10 @@ import { CameraStep } from './components/CameraStep'
 import { EditStep } from './components/EditStep'
 import { Icon } from './components/Icon'
 import { FramePicker } from './components/FramePicker'
-import { SizeStep } from './components/SizeStep'
-import { builtinTemplates, loadManifestTemplates, type Template } from './lib/templates'
+import { CategoryStep } from './components/CategoryStep'
+import { FrameStep } from './components/FrameStep'
+import { KpopGroupPicker } from './components/KpopGroupPicker'
+import { builtinTemplates, loadManifestTemplates, type KpopGroup, type Template } from './lib/templates'
 import type { Clip } from './lib/gif'
 import type { Sticker } from './lib/stickers'
 
@@ -17,7 +19,7 @@ const demoPhotos = [
 type Step = 'size' | 'shoot' | 'edit'
 
 const steps: { id: Step; num: string; label: string }[] = [
-  { id: 'size', num: '01', label: 'UKURAN' },
+  { id: 'size', num: '01', label: 'FRAME' },
   { id: 'shoot', num: '02', label: 'JEPRET' },
   { id: 'edit', num: '03', label: 'HIAS' },
 ]
@@ -43,7 +45,9 @@ function App() {
   const [kpopTemplates, setKpopTemplates] = useState<Template[]>([])
   // frame terpilih (dikunci setelah langkah 1); frame K-Pop punya panduan pose
   const [frame, setFrame] = useState<Template | null>(null)
-  const [view, setView] = useState<'sizes' | 'frames' | 'kpop'>('sizes')
+  const [kpopGroups, setKpopGroups] = useState<KpopGroup[]>([])
+  const [kpopGroup, setKpopGroup] = useState<KpopGroup | null>(null)
+  const [view, setView] = useState<'home' | 'frames' | 'groups' | 'kpop'>('home')
   const [replaceBuiltin, setReplaceBuiltin] = useState(false)
   const isKpop = frame?.group === 'kpop'
 
@@ -124,32 +128,22 @@ function App() {
   )
 
   useEffect(() => {
-    loadManifestTemplates().then(({ templates, kpop: kp, replaceBuiltin: rb }) => {
+    loadManifestTemplates().then(({ templates, kpop: kp, kpopGroups: kg, replaceBuiltin: rb }) => {
       setFileTemplates(templates)
       setKpopTemplates(kp)
+      setKpopGroups(kg)
       setReplaceBuiltin(rb)
     })
   }, [])
 
-  // Template yang tampil selalu sesuai jumlah slot yang dipilih.
-  const templatesFor = useCallback(
-    (count: number) => {
-      const own = fileTemplates.filter((t) => t.slots === count)
-      const base = builtins.filter((t) => t.slots === count)
-      return [...own, ...(replaceBuiltin && own.length ? [] : base)]
-    },
+  // semua frame biasa (semua ukuran) dalam satu daftar; frame dari file menggantikan bawaan bila diminta
+  const allFrames = useMemo(
+    () => (replaceBuiltin && fileTemplates.length ? fileTemplates : [...fileTemplates, ...builtins]),
     [fileTemplates, builtins, replaceBuiltin],
   )
 
-
   const goBooth = () => {
     document.getElementById('booth')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  // ukuran dipilih -> tampilkan frame untuk ukuran itu (belum masuk kamera)
-  const pickSize = (count: number) => {
-    setN(count)
-    setView('frames')
   }
 
   const pickFrame = (t: Template) => {
@@ -160,7 +154,6 @@ function App() {
     }
     setFrame(t)
     setN(t.slots)
-    setView('sizes')
     setStep('shoot')
   }
 
@@ -173,7 +166,7 @@ function App() {
 
   const goToStep = (target: Step) => {
     if (target === 'size') {
-      setView('sizes')
+      setView('home')
       setStep('size')
     }
     else if (canGo(target)) setStep(target)
@@ -231,7 +224,7 @@ function App() {
         <div className="section-heading">
           <span>01 / YOUR MINI STUDIO</span>
           <h2>OKAY, WAKTUNYA<br /><em>JADI MAIN CHARACTER.</em></h2>
-          <p>Pilih ukuran dan frame, siapin pose terbaikmu, lalu klik. Hias hasilnya dengan stiker dan teks favoritmu.</p>
+          <p>Pilih frame favoritmu, siapin pose terbaikmu, lalu klik. Hias hasilnya dengan stiker dan teks favoritmu.</p>
         </div>
 
         <ol className="stepper" aria-label="Langkah photobooth">
@@ -250,35 +243,43 @@ function App() {
           ))}
         </ol>
 
-        {step === 'size' && view === 'sizes' && (
-          <SizeStep
-            templatesFor={templatesFor}
-            current={frame && !isKpop ? n : null}
-            onPick={pickSize}
+        {step === 'size' && view === 'home' && (
+          <CategoryStep
+            frames={allFrames}
             kpopTemplates={kpopTemplates}
-            kpopActive={isKpop}
-            onKpop={() => setView('kpop')}
+            active={frame ? (isKpop ? 'kpop' : 'biasa') : null}
+            onBiasa={() => setView('frames')}
+            onKpop={() => setView(kpopGroups.length > 1 ? 'groups' : 'kpop')}
           />
         )}
 
-        {step === 'size' && view === 'frames' && n && (
-          <FramePicker
-            title={`PILIH FRAME • ${n} FOTO`}
-            templates={templatesFor(n)}
-            currentId={frame?.id ?? null}
-            onPick={pickFrame}
-            onBack={() => setView('sizes')}
-            numbers={false}
+        {step === 'size' && view === 'frames' && (
+          <FrameStep frames={allFrames} currentId={!isKpop ? (frame?.id ?? null) : null} onPick={pickFrame} onBack={() => setView('home')} />
+        )}
+
+        {step === 'size' && view === 'groups' && (
+          <KpopGroupPicker
+            groups={kpopGroups}
+            templates={kpopTemplates}
+            onPick={(g) => {
+              setKpopGroup(g)
+              setView('kpop')
+            }}
+            onBack={() => setView('home')}
           />
         )}
 
         {step === 'size' && view === 'kpop' && (
           <FramePicker
-            title="MAU FOTO BARENG SIAPA?"
-            templates={kpopTemplates}
+            title={kpopGroup ? `FRAME ${kpopGroup.name.toUpperCase()}` : 'MAU FOTO BARENG SIAPA?'}
+            backLabel={kpopGroups.length > 1 ? 'Pilih grup lain' : 'Kembali'}
+            templates={kpopGroup ? kpopTemplates.filter((t) => t.kpopGroup === kpopGroup.id) : kpopTemplates}
             currentId={frame?.id ?? null}
             onPick={pickFrame}
-            onBack={() => setView('sizes')}
+            onBack={() => {
+              setKpopGroup(null)
+              setView(kpopGroups.length > 1 ? 'groups' : 'home')
+            }}
             numbers={false}
             showCount
           />
@@ -332,7 +333,7 @@ function App() {
             <span className="step-num">01</span>
             <div className="step-icon pink"><Icon name="camera" size={28} /></div>
             <h3>PILIH & JEPRET</h3>
-            <p>Pilih 2, 3, 4, atau 6 foto, lalu aktifkan kamera dan ambil pose paling ikonikmu.</p>
+            <p>Pilih frame favoritmu, lalu aktifkan kamera dan ambil pose paling ikonikmu.</p>
           </article>
           <article>
             <span className="step-num">02</span>

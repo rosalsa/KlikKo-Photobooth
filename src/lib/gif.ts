@@ -6,8 +6,9 @@ import { ensureFonts, loadImage } from './images'
 /** Satu klip = urutan frame kecil yang direkam di sekitar jepretan. `still` = indeks frame foto akhir. */
 export type Clip = { frames: HTMLCanvasElement[]; still: number }
 
-const FRAME_DELAY = 100
-const HOLD_END = 1400
+// klip direkam tiap 100ms; diputar sedikit lebih lambat supaya gerakannya enak dilihat
+const FRAME_DELAY = 220
+const HOLD_END = 2800
 
 /**
  * Susun GIF "live photo": tiap slot memutar klipnya sendiri (foto yang diunggah tetap diam),

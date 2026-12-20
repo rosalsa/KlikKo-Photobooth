@@ -22,10 +22,16 @@ export type Template = {
   slotOf?: number[]
   /** 'kpop' = frame berisi sosok idol; ditampilkan terpisah dan foto user ada di belakangnya */
   group?: 'kpop'
+  /** id grup K-Pop (mis. 'bts'), hanya untuk frame K-Pop */
+  kpopGroup?: string
   source: 'builtin' | 'file' | 'upload'
 }
 
 export const SLOT_OPTIONS = [2, 3, 4, 6] as const
+/** jumlah foto yang boleh dipakai frame dari file (frame 1 foto juga boleh) */
+export const VALID_SLOTS = [1, 2, 3, 4, 6] as const
+
+export type KpopGroup = { id: string; name: string; cover?: string | null; count?: number }
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -325,11 +331,11 @@ const resolveUrl = (u: string, dir = 'templates/') => (/^(https?:|data:|\/)/.tes
 async function loadManifest(
   dir: string,
   group?: 'kpop',
-): Promise<{ templates: Template[]; replaceBuiltin: boolean }> {
+): Promise<{ templates: Template[]; replaceBuiltin: boolean; groups: KpopGroup[] }> {
   try {
     const res = await fetch(`${BASE}${dir}manifest.json`, { cache: 'no-cache' })
-    if (!res.ok) return { templates: [], replaceBuiltin: false }
-    const json = (await res.json()) as { replaceBuiltin?: boolean; templates?: ManifestEntry[] }
+    if (!res.ok) return { templates: [], replaceBuiltin: false, groups: [] }
+    const json = (await res.json()) as { replaceBuiltin?: boolean; templates?: (ManifestEntry & { group?: string })[]; groups?: KpopGroup[] }
     const loaded = await Promise.all(
       (json.templates ?? []).map(async (e, i): Promise<Template | null> => {
         try {
@@ -355,10 +361,13 @@ async function loadManifest(
           }
           if (e.thumb) t.thumbSrc = resolveUrl(e.thumb, dir)
           if (e.slotOf) t.slotOf = e.slotOf
-          if (group) t.group = group
+          if (group) {
+            t.group = group
+            t.kpopGroup = e.group
+          }
           const holes = t.rects.length
           const expected = t.slotOf ? t.slotOf.length : t.slots
-          if (!(SLOT_OPTIONS as readonly number[]).includes(t.slots) || holes !== expected) {
+          if (!(VALID_SLOTS as readonly number[]).includes(t.slots) || holes !== expected) {
             console.warn(`[template] "${e.src}": ${holes} lubang, slot ${t.slots}. Dilewati.`)
             return null
           }
@@ -369,9 +378,10 @@ async function loadManifest(
         }
       }),
     )
-    return { templates: loaded.filter((t): t is Template => !!t), replaceBuiltin: !!json.replaceBuiltin }
+    const groups = (json.groups ?? []).map((g) => ({ ...g, cover: g.cover ? resolveUrl(g.cover, dir) : null }))
+    return { templates: loaded.filter((t): t is Template => !!t), replaceBuiltin: !!json.replaceBuiltin, groups }
   } catch {
-    return { templates: [], replaceBuiltin: false }
+    return { templates: [], replaceBuiltin: false, groups: [] }
   }
 }
 
@@ -379,10 +389,13 @@ async function loadManifest(
 export async function loadManifestTemplates(): Promise<{
   templates: Template[]
   kpop: Template[]
+  kpopGroups: KpopGroup[]
   replaceBuiltin: boolean
 }> {
   const [main, kpop] = await Promise.all([loadManifest('templates/'), loadManifest('templates/kpop/', 'kpop')])
-  return { templates: main.templates, kpop: kpop.templates, replaceBuiltin: main.replaceBuiltin }
+  // grup tanpa frame yang valid disembunyikan
+  const kpopGroups = kpop.groups.filter((g) => kpop.templates.some((t) => t.kpopGroup === g.id))
+  return { templates: main.templates, kpop: kpop.templates, kpopGroups, replaceBuiltin: main.replaceBuiltin }
 }
 
 /* ------------------------------------------------------------------ */
